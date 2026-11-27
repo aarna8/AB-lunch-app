@@ -80,4 +80,163 @@ fieldset{border:0;margin:0 0 1rem;padding:0}
 footer{margin-top:1.75rem;color:var(--muted);font-size:.875rem}
 footer a{color:var(--accent);font-weight:700}
 .pop{animation:pop .22s ease-out}
-@keyframes pop{from{transform:translateY(8px)
+@keyframes pop{from{transform:translateY(8px) rotate(-.6deg);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}.pager button:active{transform:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to menu</a>
+<div class="wrap">
+  <header>
+    <h1 class="logo"><i aria-hidden="true"></i>AB Lunch</h1>
+    <span class="updated" id="updated"></span>
+  </header>
+
+  <fieldset>
+    <legend>School level</legend>
+    <div class="seg" role="radiogroup" aria-label="School level" id="levels"></div>
+  </fieldset>
+
+  <nav class="strip" id="strip" aria-label="Days this week"></nav>
+
+  <main id="main" tabindex="-1">
+    <h2 class="sr" id="dayTitle" aria-live="polite"></h2>
+    <article class="ticket" id="ticket"></article>
+  </main>
+
+  <div class="pager">
+    <button id="prev">‹ Previous day</button>
+    <button id="next">Next day ›</button>
+  </div>
+
+  <footer>
+    <p id="sampleNote" hidden><strong>Showing sample menus.</strong> Real menus load once the fetcher has run.</p>
+    <p>Allergies? Check the <a href="https://myschoolmenus.com/organizations/1555">district's allergen menu</a> or email nutrition@abschools.org. Unofficial student project; the district's menus are the source of truth.</p>
+  </footer>
+</div>
+
+<script>
+const LEVELS = {elementary:"Elementary", jh:"Junior High", hs:"High School"};
+const ICONS = [
+ [/pizza/i,"🍕"],[/dumpling|egg roll/i,"🥟"],[/chicken|nugget|tso|tenders/i,"🍗"],[/taco|nacho|burrito|quesadilla/i,"🌮"],
+ [/pasta|spaghetti|mac|ziti|lasagna|penne|noodle/i,"🍝"],[/burger/i,"🍔"],[/hot dog|corn dog/i,"🌭"],
+ [/sandwich|grilled cheese|sub\b|wrap|deli/i,"🥪"],[/salad/i,"🥗"],[/rice|curry|bowl|stir/i,"🍛"],
+ [/fish|salmon|tuna/i,"🐟"],[/soup|chili|stew/i,"🍲"],[/pancake|waffle|french toast/i,"🥞"],
+ [/fries|tater/i,"🍟"],[/cookie|brownie|cake|dessert/i,"🍪"],[/turkey|roast/i,"🦃"],[/veg|broccoli/i,"🥦"]
+];
+const icon = t => (ICONS.find(([re])=>re.test(t))||[0,"🍽️"])[1];
+const $ = id => document.getElementById(id);
+const key = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const isWeekday = d => d.getDay()>0 && d.getDay()<6;
+const fmt = (d,o) => d.toLocaleDateString(undefined,o);
+const el = (tag,cls,text) => { const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; };
+
+let data, level = localStorage.getItem("level")||"hs", current;
+
+/* ---- data: real menus.json if present, else clearly-labelled sample ---- */
+async function load(){
+  try{
+    const r = await fetch("menus.json",{cache:"no-cache"});
+    if(!r.ok) throw 0;
+    data = await r.json();
+  }catch(e){ data = sample(); }
+  $("sampleNote").hidden = !data.sample;
+  $("updated").textContent = data.updated ? "Updated "+fmt(new Date(data.updated),{month:"short",day:"numeric"}) : "";
+}
+function sample(){
+  const dishes = {
+    elementary:[["Cheese pizza","Garden salad","Fruit cup"],["Chicken nuggets","Mashed potatoes","Green beans"],["Pasta with marinara","Broccoli","Applesauce"],["Turkey and cheese sandwich","Carrot sticks","Pears"],["Fish tacos","Slaw","Corn"]],
+    jh:[["Chicken dumplings over fried rice","Stir-fried veggies","Fortune cookie"],["Nachos with chicken or beans","Salsa","Fruit"],["Cheeseburger","Tater tots","Side salad"],["Penne with meat sauce","Garlic bread","Broccoli"],["Cheese pizza","Caesar salad","Orange slices"]],
+    hs:[["General Tso's chicken over brown rice","Steamed broccoli","Fruit"],["Curry chicken or cauliflower","Basmati rice","Naan"],["Build-your-own burrito bowl","Black beans","Corn salsa"],["Grilled cheese","Tomato soup","Apple"],["Pepperoni or cheese pizza","Side salad","Fruit"]]
+  };
+  const menus={elementary:{},jh:{},hs:{}};
+  for(let d=new Date(2026,10,2); d<=new Date(2026,11,31); d.setDate(d.getDate()+1)){
+    if(!isWeekday(d)) continue;
+    const k=key(d), off=(d.getDate()+d.getMonth())%5;
+    const closed = (d.getMonth()===10&&[26,27].includes(d.getDate())) || (d.getMonth()===11&&d.getDate()>=24);
+    for(const l in menus) menus[l][k] = closed ? {closed:"No school"} : {items:dishes[l][off]};
+  }
+  return {sample:true,menus};
+}
+
+/* ---- navigation ---- */
+function step(from,dir){ const d=new Date(from); do{ d.setDate(d.getDate()+dir);}while(!isWeekday(d)); return d; }
+function startDate(){ let d=new Date(); d.setHours(12); return isWeekday(d)?d:step(d,1); }
+function rel(d){
+  const t=new Date(); t.setHours(12,0,0,0);
+  const diff=Math.round((new Date(d).setHours(12,0,0,0)-t)/864e5);
+  return diff===0?"Today":diff===1?"Tomorrow":diff===-1?"Yesterday":"";
+}
+
+/* ---- render ---- */
+function render(){
+  const m=(data.menus[level]||{})[key(current)];
+  const wk=fmt(current,{weekday:"long"}), mon=fmt(current,{month:"long"}), day=current.getDate();
+  $("dayTitle").textContent = `${rel(current)?rel(current)+", ":""}${wk} ${mon} ${day}`;
+
+  const t=$("ticket"); t.replaceChildren();
+  t.classList.remove("pop"); void t.offsetWidth; t.classList.add("pop");
+
+  const hero=el("div","hero"); hero.setAttribute("aria-hidden","true");
+  const when=el("div"); if(rel(current)) when.append(el("span","pill",rel(current)));
+  when.append(el("span","wk",wk), el("b","num",day), el("span","mon",mon));
+  const sticker=el("div","sticker");
+  if(m&&m.image){ const i=new Image(); i.src=m.image; i.alt=""; sticker.append(i); }
+  else sticker.append(el("span","", m&&m.items ? icon(m.items[0]) : m&&m.closed ? "🏫" : "🍽️"));
+  hero.append(when,sticker);
+
+  const body=el("div","body");
+  if(!m){ const c=el("div","closed"); c.append(el("b","","No menu posted yet"), el("p","note","Check back soon.")); body.append(c); }
+  else if(m.closed){ const c=el("div","closed"); c.append(el("b","",m.closed)); body.append(c); }
+  else{
+    const [main,...sides]=m.items;
+    body.append(el("p","main",main));
+    if(sides.length){ const ul=el("ul","sides"); sides.forEach(s=>ul.append(el("li","",s))); body.append(ul); }
+    if(m.note) body.append(el("p","note",m.note));
+  }
+  t.append(hero, el("div","perf"), body);
+  renderStrip();
+}
+function renderStrip(){
+  const nav=$("strip"); nav.replaceChildren();
+  const mon=new Date(current); mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+  const todayKey=key(new Date());
+  "MTWTF".split("").forEach((letter,i)=>{
+    const d=new Date(mon); d.setDate(mon.getDate()+i);
+    const m=(data.menus[level]||{})[key(d)];
+    const b=el("button","day"); b.type="button";
+    if(key(d)===key(current)) b.setAttribute("aria-current","true");
+    if(key(d)===todayKey) b.classList.add("today");
+    const spoken = m ? (m.closed || m.items[0]) : "no menu posted";
+    b.setAttribute("aria-label", `${fmt(d,{weekday:"long",month:"long",day:"numeric"})}: ${spoken}`);
+    const dl=el("span","dl",letter), dn=el("span","dn",d.getDate()); dl.setAttribute("aria-hidden","true"); dn.setAttribute("aria-hidden","true");
+    b.append(dl,dn);
+    b.onclick=()=>{current=d;render();};
+    nav.append(b);
+  });
+}
+function buildLevels(){
+  const box=$("levels");
+  for(const [id,name] of Object.entries(LEVELS)){
+    const i=el("input"); i.type="radio"; i.name="lvl"; i.id="l-"+id; i.value=id; i.checked=id===level;
+    const l=el("label","",name); l.htmlFor=i.id;
+    i.onchange=()=>{level=id;localStorage.setItem("level",id);render();};
+    box.append(i,l);
+  }
+}
+
+$("prev").onclick=()=>{current=step(current,-1);render();};
+$("next").onclick=()=>{current=step(current,1);render();};
+addEventListener("keydown",e=>{
+  if(e.target.name==="lvl"||e.target.closest("input")) return;
+  if(e.key==="ArrowLeft")$("prev").click();
+  if(e.key==="ArrowRight")$("next").click();
+});
+let x0; addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
+addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>70)(dx<0?$("next"):$("prev")).click();});
+
+(async()=>{ await load(); buildLevels(); current=startDate(); render();
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{}); })();
+</script>
+</body>
+</html>
