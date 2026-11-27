@@ -4,203 +4,80 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AB Lunch</title>
-<meta name="theme-color" content="#1B6F6A">
+<meta name="theme-color" content="#2430D6">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F2F7F5; --surface:#FFFFFF; --ink:#14212B; --muted:#44596A;
-  --tray:#1B6F6A; --tray-ink:#FFFFFF; --sun:#FFC857; --tomato:#C8381A; --line:#C9D9D5;
-  --tile:#FFE9B0;
+  --paper:#F2F4FB; --card:#FFFFFF; --ink:#10123A; --muted:#4A4E7A;
+  --accent:#2430D6; --on-accent:#FFFFFF; --pink:#FF6FA8; --sun:#FFD43B;
+  --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#0F1A20; --surface:#17262E; --ink:#EAF3F1; --muted:#A9BFC8; --tray:#59C2B8; --tray-ink:#0F1A20; --line:#2C444F; --tile:#3A3320; --tomato:#FF8A6B}
+  :root{--paper:#0E1030; --card:#191C4A; --ink:#F2F4FB; --muted:#B4B8E6; --accent:#9AA5FF; --on-accent:#0E1030}
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font:1.0625rem/1.5 "Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.5 var(--body);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.wrap{max-width:34rem;margin:0 auto;padding:1rem}
-.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:var(--sun);color:#000;padding:.5rem 1rem;z-index:9}
-:focus-visible{outline:3px solid var(--tomato);outline-offset:2px;border-radius:6px}
-header{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
-h1{font-size:1.25rem;margin:0}
-.updated{color:var(--muted);font-size:.875rem}
-fieldset{border:0;margin:.75rem 0;padding:0}
-legend{position:absolute;left:-999px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;z-index:5;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{max-width:30rem;margin:0 auto;padding:1.25rem 1rem 2rem}
+.sr,legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:var(--sun);color:#10123A;padding:.5rem 1rem;z-index:9;font-weight:700}
+:focus-visible{outline:4px solid var(--pink);outline-offset:3px;border-radius:8px}
+
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.logo{margin:0;font:800 1.75rem/1 var(--display);letter-spacing:-.03em;display:flex;align-items:center;gap:.5rem}
+.logo i{width:1.1rem;height:1.1rem;background:var(--pink);border:3px solid var(--ink);border-radius:50%;display:block}
+.updated{font-size:.875rem;color:var(--muted)}
+
+fieldset{border:0;margin:0 0 1rem;padding:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
 .seg input{position:absolute;opacity:0}
-.seg label{display:flex;align-items:center;justify-content:center;min-height:48px;text-align:center;font-weight:700;cursor:pointer;padding:.25rem}
-.seg input:checked+label{background:var(--tray);color:var(--tray-ink)}
-.seg input:focus-visible+label{outline:3px solid var(--tomato);outline-offset:-4px}
-.daybar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:.75rem 0}
-.daybar h2{margin:0;font-size:1.375rem;text-align:center;flex:1}
-.daybar h2 small{display:block;font-size:.9375rem;font-weight:400;color:var(--muted)}
-.nav{min-width:48px;min-height:48px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.5rem;cursor:pointer}
-.nav:active{background:var(--sun);color:#000}
-.card{background:var(--surface);border:2px solid var(--line);border-radius:20px;overflow:hidden}
-.pic{display:grid;place-items:center;height:11rem;background:var(--tile);font-size:6rem}
-.pic img{width:100%;height:100%;object-fit:cover}
-.body{padding:1rem 1.25rem 1.25rem}
-.main{font-size:1.5rem;line-height:1.25;font-weight:800;margin:0 0 .5rem}
-.sides{margin:0;padding-left:1.25rem}
-.closed{padding:2rem 1.25rem;text-align:center}
-.closed p{font-size:1.25rem;font-weight:700;margin:.25rem 0}
+.seg label{display:flex;align-items:center;justify-content:center;min-height:48px;padding:.25rem .4rem;text-align:center;font-weight:700;line-height:1.15;cursor:pointer;
+  border:3px solid var(--ink);border-radius:999px;background:var(--card)}
+.seg input:checked+label{background:var(--accent);color:var(--on-accent)}
+.seg input:focus-visible+label{outline:4px solid var(--pink);outline-offset:3px}
+
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin-bottom:1.25rem}
+.day{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:64px;padding:.35rem 0;font:inherit;color:var(--ink);cursor:pointer;
+  background:var(--card);border:3px solid var(--ink);border-radius:18px 18px 18px 6px;position:relative}
+.dl{font-size:.8125rem;font-weight:700;color:var(--muted)}
+.dn{font:800 1.5rem/1.1 var(--display)}
+.day[aria-current=true]{background:var(--sun);color:#10123A;box-shadow:3px 3px 0 var(--ink)}
+.day[aria-current=true] .dl{color:#10123A}
+.day.today::after{content:"";position:absolute;top:6px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--pink);border:2px solid var(--ink)}
+
+.ticket{background:var(--card);border:3px solid var(--ink);border-radius:26px 26px 26px 8px;box-shadow:7px 7px 0 var(--ink);overflow:hidden}
+.hero{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 1.25rem 1rem}
+.pill{display:inline-block;background:var(--pink);color:#10123A;font-weight:700;font-size:.9375rem;padding:.15rem .75rem;border:3px solid var(--ink);border-radius:999px;transform:rotate(-3deg);margin-bottom:.35rem}
+.wk{display:block;font-weight:700;font-size:1.125rem}
+.num{display:block;font:800 6.5rem/.9 var(--display);letter-spacing:-.05em;color:var(--accent);text-shadow:4px 4px 0 var(--pink)}
+.mon{display:block;font-weight:700;font-size:1.125rem;color:var(--muted)}
+.sticker{position:relative;width:8.25rem;height:8.25rem;flex:none;display:grid;place-items:center}
+.sticker::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--ink);
+  background:radial-gradient(circle,var(--pink) 27%,transparent 29%) 0 0/12px 12px,var(--sun)}
+.sticker span{position:relative;font-size:4.5rem;line-height:1;transform:rotate(9deg);filter:drop-shadow(3px 3px 0 var(--ink))}
+.sticker img{position:relative;width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid var(--ink)}
+.perf{border-top:3px dashed var(--ink);margin:0 1rem}
+.body{padding:1.1rem 1.25rem 1.4rem}
+.main{margin:0 0 .6rem;font:800 1.875rem/1.1 var(--display);letter-spacing:-.02em}
+.sides{list-style:none;margin:0;padding:0}
+.sides li{display:flex;gap:.7rem;align-items:center;padding:.5rem 0;border-top:2px solid color-mix(in srgb,var(--ink) 18%,transparent);font-size:1.125rem}
+.sides li::before{content:"";width:.7rem;height:.7rem;background:var(--pink);border:2px solid var(--ink);border-radius:2px;transform:rotate(45deg);flex:none}
 .note{color:var(--muted);font-size:.9375rem;margin:.75rem 0 0}
-h3{font-size:1.0625rem;margin:1.5rem 0 .5rem}
-.week{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
-.week button{width:100%;text-align:left;min-height:56px;padding:.6rem .9rem;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;display:flex;gap:.75rem;align-items:center}
-.week button[aria-current=true]{border-color:var(--tray);box-shadow:inset 5px 0 0 var(--tray)}
-.week .e{font-size:1.75rem}
-.week b{display:block}
-.week span.t{color:var(--muted);font-size:.9375rem}
-footer{margin:1.5rem 0;color:var(--muted);font-size:.875rem}
-footer a{color:var(--tray)}
-.fade{animation:in .2s ease-out}
-@keyframes in{from{opacity:.4}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.fade{animation:none}}
-</style>
-</head>
-<body>
-<a class="skip" href="#main">Skip to menu</a>
-<div class="wrap">
-  <header>
-    <h1>AB Lunch</h1>
-    <span class="updated" id="updated"></span>
-  </header>
+.closed{text-align:center;padding:1rem 0}
+.closed b{display:block;font:800 2rem/1.1 var(--display)}
 
-  <fieldset>
-    <legend>School level</legend>
-    <div class="seg" role="radiogroup" aria-label="School level" id="levels"></div>
-  </fieldset>
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1.5rem}
+.pager button{min-height:52px;font:700 1.0625rem var(--body);color:var(--ink);background:var(--card);border:3px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+.pager button:active{transform:translate(3px,3px);box-shadow:none;background:var(--sun);color:#10123A}
 
-  <div class="daybar">
-    <button class="nav" id="prev" aria-label="Previous school day">‹</button>
-    <h2 id="dayTitle" aria-live="polite"></h2>
-    <button class="nav" id="next" aria-label="Next school day">›</button>
-  </div>
-
-  <main id="main" tabindex="-1"><article class="card" id="card"></article></main>
-
-  <h3>This week</h3>
-  <ul class="week" id="week"></ul>
-
-  <footer>
-    <p id="sampleNote" hidden><strong>Showing sample menus.</strong> Run the fetcher to load the real ones.</p>
-    <p>Allergies? Check the <a href="https://myschoolmenus.com/organizations/1555">district's allergen menu</a> or email nutrition@abschools.org. Unofficial student project; the district's menus are the source of truth.</p>
-  </footer>
-</div>
-
-<script>
-const LEVELS = {elementary:"Elementary", jh:"Junior High", hs:"High School"};
-const ICONS = [
- [/pizza/i,"🍕"],[/dumpling|egg roll/i,"🥟"],[/chicken|nugget|tso|tenders/i,"🍗"],[/taco|nacho|burrito|quesadilla/i,"🌮"],
- [/pasta|spaghetti|mac|ziti|lasagna|penne|noodle/i,"🍝"],[/burger/i,"🍔"],[/hot dog|corn dog/i,"🌭"],
- [/sandwich|grilled cheese|sub\b|wrap|deli/i,"🥪"],[/salad/i,"🥗"],[/rice|curry|bowl|stir/i,"🍛"],
- [/fish|salmon|tuna/i,"🐟"],[/soup|chili|stew/i,"🍲"],[/pancake|waffle|french toast/i,"🥞"],
- [/fries|tater/i,"🍟"],[/cookie|brownie|cake|dessert/i,"🍪"],[/turkey|roast/i,"🦃"],[/veg|broccoli/i,"🥦"]
-];
-const icon = t => (ICONS.find(([re])=>re.test(t))||[0,"🍽️"])[1];
-const $ = id => document.getElementById(id);
-const key = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-const parse = k => { const [y,m,d]=k.split("-").map(Number); return new Date(y,m-1,d); };
-const isWeekday = d => d.getDay()>0 && d.getDay()<6;
-const fmt = (d,o) => d.toLocaleDateString(undefined,o);
-
-let data, level = localStorage.getItem("level")||"hs", current;
-
-/* ---- data: real menus.json if present, else clearly-labelled sample ---- */
-async function load(){
-  try{
-    const r = await fetch("menus.json",{cache:"no-cache"});
-    if(!r.ok) throw 0;
-    data = await r.json();
-  }catch(e){ data = sample(); }
-  $("sampleNote").hidden = !data.sample;
-  $("updated").textContent = data.updated ? "Updated "+fmt(new Date(data.updated),{month:"short",day:"numeric"}) : "";
-}
-function sample(){
-  const dishes = {
-    elementary:[["Cheese pizza","Garden salad","Fruit cup"],["Chicken nuggets","Mashed potatoes","Green beans"],["Pasta with marinara","Broccoli","Applesauce"],["Turkey and cheese sandwich","Carrot sticks","Pears"],["Fish tacos","Slaw","Corn"]],
-    jh:[["Chicken dumplings over fried rice","Stir-fried veggies","Fortune cookie"],["Nachos with chicken or beans","Salsa","Fruit"],["Cheeseburger","Tater tots","Side salad"],["Penne with meat sauce","Garlic bread","Broccoli"],["Cheese pizza","Caesar salad","Orange slices"]],
-    hs:[["General Tso's chicken over brown rice","Steamed broccoli","Fruit"],["Curry chicken or cauliflower","Basmati rice","Naan"],["Build-your-own burrito bowl","Black beans","Corn salsa"],["Grilled cheese","Tomato soup","Apple"],["Pepperoni or cheese pizza","Side salad","Fruit"]]
-  };
-  const menus={elementary:{},jh:{},hs:{}};
-  for(let d=new Date(2026,10,2); d<=new Date(2026,11,31); d.setDate(d.getDate()+1)){
-    if(!isWeekday(d)) continue;
-    const k=key(d), off=(d.getDate()+d.getMonth())%5;
-    const closed = (d.getMonth()===10&&[26,27].includes(d.getDate())) || (d.getMonth()===11&&d.getDate()>=24);
-    for(const l in menus) menus[l][k] = closed ? {closed:"No school"} : {items:dishes[l][off]};
-  }
-  return {sample:true,menus};
-}
-
-/* ---- navigation ---- */
-function step(from,dir){ const d=new Date(from); do{ d.setDate(d.getDate()+dir);}while(!isWeekday(d)); return d; }
-function startDate(){ let d=new Date(); d.setHours(12); return isWeekday(d)?d:step(d,1); }
-
-function rel(d){
-  const t=new Date(); t.setHours(12,0,0,0);
-  const diff=Math.round((new Date(d).setHours(12,0,0,0)-t)/864e5);
-  return diff===0?"Today":diff===1?"Tomorrow":diff===-1?"Yesterday":fmt(d,{weekday:"long"});
-}
-
-/* ---- render ---- */
-function render(){
-  const k=key(current), m=(data.menus[level]||{})[k];
-  $("dayTitle").innerHTML = `${rel(current)}<small>${fmt(current,{weekday:"long",month:"long",day:"numeric"})}</small>`;
-  const card=$("card"); card.className="card fade"; card.replaceChildren();
-  if(!m){ card.innerHTML='<div class="closed"><p>No menu posted yet</p><span class="note">Check back soon.</span></div>'; }
-  else if(m.closed){ card.innerHTML=`<div class="closed"><p style="font-size:3rem" aria-hidden="true">🏫</p><p></p></div>`; card.querySelector("p+p").textContent=m.closed; }
-  else{
-    const [main,...sides]=m.items;
-    const pic=document.createElement("div"); pic.className="pic"; pic.setAttribute("aria-hidden","true");
-    if(m.image){ const i=new Image(); i.src=m.image; i.alt=""; pic.append(i);} else pic.textContent=icon(main);
-    const body=document.createElement("div"); body.className="body";
-    const h=document.createElement("p"); h.className="main"; h.textContent=main; body.append(h);
-    if(sides.length){ const ul=document.createElement("ul"); ul.className="sides"; sides.forEach(s=>{const li=document.createElement("li"); li.textContent=s; ul.append(li);}); body.append(ul); }
-    if(m.note){ const n=document.createElement("p"); n.className="note"; n.textContent=m.note; body.append(n); }
-    card.append(pic,body);
-  }
-  renderWeek();
-}
-function renderWeek(){
-  const ul=$("week"); ul.replaceChildren();
-  const mon=new Date(current); mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
-  for(let i=0;i<5;i++){
-    const d=new Date(mon); d.setDate(mon.getDate()+i);
-    const m=(data.menus[level]||{})[key(d)];
-    const li=document.createElement("li"), b=document.createElement("button");
-    if(key(d)===key(current)) b.setAttribute("aria-current","true");
-    const label = m ? (m.closed || m.items[0]) : "No menu posted";
-    b.innerHTML=`<span class="e" aria-hidden="true">${m&&m.items?icon(m.items[0]):m&&m.closed?"🏫":"·"}</span><span><b></b><span class="t"></span></span>`;
-    b.querySelector("b").textContent=fmt(d,{weekday:"long"});
-    b.querySelector(".t").textContent=label;
-    b.onclick=()=>{current=d;render();$("main").focus({preventScroll:true});};
-    li.append(b); ul.append(li);
-  }
-}
-function buildLevels(){
-  const box=$("levels");
-  for(const [id,name] of Object.entries(LEVELS)){
-    const i=document.createElement("input"); i.type="radio"; i.name="lvl"; i.id="l-"+id; i.value=id; i.checked=id===level;
-    const l=document.createElement("label"); l.htmlFor=i.id; l.textContent=name;
-    i.onchange=()=>{level=id;localStorage.setItem("level",id);render();};
-    box.append(i,l);
-  }
-}
-
-$("prev").onclick=()=>{current=step(current,-1);render();};
-$("next").onclick=()=>{current=step(current,1);render();};
-addEventListener("keydown",e=>{ if(e.target.closest("input,button")&&e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
-  if(e.target.name==="lvl")return;
-  if(e.key==="ArrowLeft")$("prev").click(); if(e.key==="ArrowRight")$("next").click(); });
-let x0; addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
-addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>70)(dx<0?$("next"):$("prev")).click();});
-
-(async()=>{ await load(); buildLevels(); current=startDate(); render();
-  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{}); })();
-</script>
-</body>
-</html>
- 
+footer{margin-top:1.75rem;color:var(--muted);font-size:.875rem}
+footer a{color:var(--accent);font-weight:700}
+.pop{animation:pop .22s ease-out}
+@keyframes pop{from{transform:translateY(8px)
